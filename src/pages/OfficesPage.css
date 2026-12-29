@@ -1,0 +1,109 @@
+.office-page { max-width: 1440px; margin: 0 auto; padding: 29px 34px 48px; color: #27362f; }
+.office-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
+.office-eyebrow, .office-editor-head > div > span { color: #719084; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+.office-page-heading h1 { margin: 5px 0 6px; color: #21342b; font: 700 24px/1.2 Manrope, sans-serif; letter-spacing: -.5px; }
+.office-page-heading p, .office-directory-head p { margin: 0; color: #84928b; font-size: 12px; }
+.office-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 37px; padding: 0 13px; border-radius: 7px; font-size: 11px; font-weight: 700; transition: background .15s, transform .15s; }
+.office-button:disabled { opacity: .58; cursor: wait; }
+.office-button.primary { color: #fff; background: #317b65; box-shadow: 0 3px 8px #317b6520; }
+.office-button.primary:hover { background: #266a56; }
+.office-button.quiet { color: #52645b; background: #f2f5f3; }
+.office-button.danger { color: #fff; background: #b8463e; }
+.office-summary { display: flex; align-items: center; gap: 13px; min-height: 74px; margin-bottom: 20px; padding: 12px 17px; border: 1px solid #e8efeb; border-radius: 10px; background: #fff; }
+.office-summary-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 10px; color: #438b73; background: #ecf5f0; }
+.office-summary > div:not(.office-summary-icon) { display: grid; gap: 3px; }
+.office-summary strong { color: #293a31; font-size: 16px; }
+.office-summary span { color: #929e97; font-size: 10px; }
+.office-summary > i { width: 1px; height: 32px; margin: 0 9px; background: #e9eeeb; }
+.office-notice, .office-error { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; padding: 10px 12px; border: 1px solid #d7ebdf; border-radius: 7px; color: #326a51; background: #f1f8f3; font-size: 11px; }
+.office-error { border-color: #f1d3d0; color: #99453d; background: #fff5f3; }
+.office-notice button, .office-error button { display: grid; place-items: center; width: 25px; height: 25px; margin-left: auto; color: inherit; background: transparent; }
+.office-directory { padding: 17px; border: 1px solid #e8efeb; border-radius: 10px; background: #fff; }
+.office-directory-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 16px; }
+.office-directory-head h2 { margin: 0 0 4px; color: #314139; font-size: 14px; }
+.office-filters { display: flex; gap: 8px; }
+.office-filter-search, .office-filter-status { display: flex; align-items: center; height: 34px; gap: 7px; padding: 0 9px; border: 1px solid #e6ece8; border-radius: 6px; color: #9aa69f; background: #fff; }
+.office-filter-search input, .office-filter-status select { width: 160px; border: 0; outline: 0; color: #4c5e54; font: inherit; font-size: 10px; background: transparent; }
+.office-filter-status { position: relative; }
+.office-filter-status select { width: 95px; appearance: none; padding-right: 13px; }
+.office-filter-status svg { pointer-events: none; }
+.office-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.office-card { overflow: hidden; border: 1px solid #e8eeea; border-radius: 8px; background: #fff; }
+.office-map { display: block; width: 100%; height: 155px; background: #eaf0ed; z-index: 0; }
+.office-map-pin { border: 0; background: transparent; }
+.office-map-pin span { position: absolute; left: 7px; top: 2px; width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50% 50% 50% 0; background: #287961; box-shadow: 0 2px 5px #18382c70; transform: rotate(-45deg); }
+.office-card-body { padding: 12px 13px 11px; }
+.office-card-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; }
+.office-code { display: inline-block; color: #8b9c93; font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+.office-card-title h3 { margin: 3px 0 0; color: #2c3c33; font-size: 14px; }
+.office-status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 15px; font-size: 9px; white-space: nowrap; }
+.office-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.office-status.active { color: #358465; background: #edf7f1; }
+.office-status.inactive { color: #818982; background: #f1f3f1; }
+.office-address { display: flex; align-items: flex-start; gap: 6px; min-height: 30px; margin: 9px 0; color: #738078; font-size: 10px; line-height: 1.5; }
+.office-address svg { flex: 0 0 auto; color: #7c9c8d; }
+.office-card-stats { display: flex; gap: 15px; color: #52675c; font-size: 10px; }
+.office-card-stats span { display: inline-flex; align-items: center; gap: 5px; }
+.office-card-stats svg { color: #7d9b8d; }
+.office-card-coordinates { margin-top: 8px; color: #9aa59f; font-size: 9px; font-variant-numeric: tabular-nums; }
+.office-card-actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #eff2f0; }
+.office-card-actions button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 7px; border-radius: 5px; color: #63746a; background: transparent; font-size: 9px; }
+.office-card-actions button:hover { color: #286b55; background: #f0f6f2; }
+.office-card-actions button:disabled { opacity: .5; }
+.office-card-actions button.delete { margin-left: auto; color: #a9564d; }
+.office-empty { display: grid; justify-items: center; gap: 8px; padding: 44px 15px; color: #8b9991; font-size: 11px; }
+.office-empty strong { color: #4a5c52; font-size: 13px; }
+.office-empty > svg { color: #73a08d; }
+.office-modal-backdrop { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 18px; background: #1c2e2673; backdrop-filter: blur(2px); }
+.office-editor, .office-view-modal, .office-delete-modal { position: relative; width: min(880px, 100%); max-height: min(94vh, 900px); overflow: auto; border: 1px solid #e6ece8; border-radius: 11px; background: #fff; box-shadow: 0 20px 70px #13241b38; }
+.office-editor { padding: 19px 21px 0; }
+.office-editor-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+.office-editor-head h2 { margin: 5px 0 4px; color: #293a31; font: 700 19px Manrope, sans-serif; }
+.office-editor-head p { margin: 0; color: #87958d; font-size: 10px; }
+.office-icon-button { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 6px; color: #75847b; background: #f2f5f3; }
+.office-editor-grid { max-height: calc(94vh - 155px); overflow: auto; padding: 2px 2px 10px; }
+.office-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 13px; }
+.office-fields > label, .office-search > label { display: grid; gap: 5px; color: #596b61; font-size: 10px; font-weight: 650; }
+.office-fields input, .office-fields select, .office-fields textarea { width: 100%; min-width: 0; min-height: 34px; padding: 7px 9px; border: 1px solid #e0e8e3; border-radius: 6px; outline: 0; color: #394a40; background: #fff; font: 400 11px/1.4 inherit; }
+.office-fields input:focus, .office-fields select:focus, .office-fields textarea:focus { border-color: #72a18e; box-shadow: 0 0 0 2px #dceee5; }
+.office-fields label span { color: #9ba7a0; font-weight: 400; }
+.office-wide { grid-column: 1 / -1; }
+.office-search > div { display: flex; gap: 6px; }
+.office-search button { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 6px; color: #fff; background: #528773; font-size: 10px; }
+.office-search button:disabled { opacity: .55; }
+.office-geocode-results { display: grid; max-height: 140px; overflow: auto; border: 1px solid #e6ece8; border-radius: 6px; }
+.office-geocode-results button { display: flex; align-items: flex-start; gap: 8px; padding: 8px; color: #52665a; background: #fff; text-align: left; font-size: 10px; }
+.office-geocode-results button + button { border-top: 1px solid #eff3f0; }
+.office-geocode-results button:hover { background: #f4f8f5; }
+.office-geocode-results svg { flex: 0 0 auto; color: #648c79; }
+.office-editor-map { height: 230px; border: 1px solid #e1e9e4; border-radius: 7px; }
+.office-map-hint { display: block; margin-top: 5px; color: #87948d; font-size: 9px; }
+.office-coordinates { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid #e5eee8; border-radius: 6px; color: #72847a; background: #f8fbf9; font-size: 10px; }
+.office-coordinates span { display: inline-flex; align-items: center; gap: 6px; }
+.office-coordinates strong { color: #35765e; font-variant-numeric: tabular-nums; }
+.office-radius { min-width: 0; margin: 0; padding: 8px 9px 9px; border: 1px solid #e1e9e4; border-radius: 6px; }
+.office-radius legend { padding: 0 4px; color: #596b61; font-size: 10px; font-weight: 650; }
+.office-radius legend strong { margin-left: 6px; color: #317b65; }
+.office-radius-controls { display: flex; align-items: center; gap: 6px; }
+.office-radius-controls > button { min-height: 28px; padding: 0 9px; border: 1px solid #e2eae5; border-radius: 5px; color: #63766b; background: #fff; font-size: 10px; }
+.office-radius-controls > button.selected { border-color: #7bb19a; color: #286b54; background: #eef7f1; }
+.office-radius-controls label { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #77877e; font-size: 9px; }
+.office-radius-controls input { width: 75px; min-height: 28px; padding: 4px 6px; }
+.office-form-error { margin: 8px 0; padding: 8px 10px; border-radius: 5px; color: #99453d; background: #fff3f1; font-size: 10px; }
+.office-editor-actions { display: flex; justify-content: flex-end; gap: 7px; margin: 0 -21px; padding: 11px 21px; border-top: 1px solid #edf1ee; background: #fff; }
+.office-view-modal { display: grid; grid-template-columns: 1.2fr 1fr; overflow: hidden; }
+.office-view-map { height: 350px; }
+.office-view-modal > div:last-child { display: grid; align-content: center; justify-items: start; gap: 9px; padding: 28px; }
+.office-view-modal h2 { margin: 0; color: #283a31; font-size: 20px; }
+.office-view-modal p { margin: 0; color: #77867d; font-size: 11px; line-height: 1.55; }
+.office-view-modal strong, .office-view-modal small { color: #577264; font-size: 10px; }
+.office-view-close { position: absolute; z-index: 3; top: 10px; right: 10px; }
+.office-delete-modal { width: min(420px, 100%); overflow: visible; padding: 24px; }
+.office-delete-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 13px; border-radius: 9px; color: #a84e45; background: #fbefed; }
+.office-delete-modal h2 { margin: 0 0 8px; color: #35453c; font-size: 16px; }
+.office-delete-modal p { margin: 0; color: #75847b; font-size: 11px; line-height: 1.6; }
+.office-delete-confirm { margin-top: 12px; padding: 9px; border-radius: 5px; color: #984c43; background: #fff3f1; font-size: 10px; }
+.office-delete-modal footer { display: flex; justify-content: flex-end; gap: 7px; margin-top: 17px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@media (max-width: 920px) { .office-page { padding: 24px 20px 40px; } .office-cards { grid-template-columns: 1fr; } .office-card { display: grid; grid-template-columns: 220px 1fr; } .office-card > .office-map { height: 100%; min-height: 205px; } }
+@media (max-width: 640px) { .office-page { padding: 18px 12px 32px; } .office-page-heading { align-items: flex-start; } .office-page-heading h1 { font-size: 20px; } .office-page-heading p { max-width: 260px; line-height: 1.5; } .office-page-heading > .office-button { min-width: max-content; padding-inline: 9px; font-size: 10px; } .office-directory { padding: 12px; } .office-directory-head { align-items: stretch; flex-direction: column; } .office-filters { width: 100%; } .office-filter-search { flex: 1; min-width: 0; } .office-filter-search input { width: 100%; } .office-card { display: block; } .office-card > .office-map { height: 145px; min-height: 0; } .office-card-actions { flex-wrap: wrap; } .office-fields { grid-template-columns: 1fr; } .office-wide { grid-column: auto; } .office-editor { padding-inline: 13px; } .office-editor-grid { max-height: calc(92vh - 150px); } .office-editor-actions { margin-inline: -13px; padding-inline: 13px; } .office-view-modal { display: block; } .office-view-map { height: 220px; } .office-view-modal > div:last-child { padding: 20px; } .office-radius-controls { flex-wrap: wrap; } }
