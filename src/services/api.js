@@ -52,6 +52,14 @@ export const employeesApi = {
 export const attendanceApi = {
   list: async (params) => (await api.get('/attendance', { params })).data.data,
   summary: async (params) => (await api.get('/attendance/summary', { params })).data.data,
+  photo: async (recordId, type, config = {}) => (await api.get(
+    `/attendance/${encodeURIComponent(recordId)}/photo`,
+    {
+      ...config,
+      params: { type: String(type || '').trim().toUpperCase() },
+      responseType: 'blob',
+    },
+  )).data,
   policy: async (office_id) => (await api.get('/attendance/policy', { params: office_id ? { office_id } : {} })).data.data,
   updatePolicy: async (data) => (await api.put('/attendance/policy', data)).data.data,
   employeeReport: async (employeeId, params) => (await api.get(`/attendance/reports/employee/${employeeId}`, { params })).data.data,

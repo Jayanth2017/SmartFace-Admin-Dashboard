@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   CalendarRange,
+  Camera,
   CheckCircle2,
   ClipboardList,
   Download,
@@ -24,6 +25,7 @@ import {
   AttendanceCorrectionModal,
   AttendanceRowActions,
 } from '../components/AttendanceCorrectionModal'
+import { AttendancePhotoModal } from '../components/AttendancePhotoModal'
 import './AttendancePage.css'
 
 const istToday = () => new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10)
@@ -44,6 +46,16 @@ const formatTimeOnly = (value) => {
   return dt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
 }
 const formatStatusLabel = (status) => String(status || '').replaceAll('_', ' ')
+
+function formatVerificationLabel(row) {
+  const source = String(row?.attendance_source || '').toUpperCase()
+  if (source === 'AUTO_CHECKOUT') return 'Automatic'
+  if (source === 'ADMIN_CHECKOUT') return 'Admin checkout'
+  if (source === 'PHOTO_CHECKIN' || source === 'PHOTO_CHECKOUT') return 'GPS + Photo'
+  if (row?.has_check_in_photo || row?.has_check_out_photo) return 'GPS + Photo'
+  if (source === 'FACE_VERIFIED') return 'Legacy record'
+  return 'Recorded'
+}
 
 function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob)
@@ -104,6 +116,7 @@ export default function AttendancePage() {
 
   // Manual correction modal state
   const [correctionModal, setCorrectionModal] = useState(null)
+  const [photoModal, setPhotoModal] = useState(null)
   const [actionNotice, setActionNotice] = useState('')
 
   useEffect(() => {
@@ -323,6 +336,93 @@ export default function AttendancePage() {
 
   const departmentOptions = allReport?.filters?.departments || []
   const designationOptions = allReport?.filters?.designations || []
+  const dailyCheckInPhotoCount = dailyRecords.filter((r) => r.has_check_in_photo).length
+  const dailyCheckOutPhotoCount = dailyRecords.filter((r) => r.has_check_out_photo).length
+
+  function openReportPhotoModal(row, employee, photoType) {
+    const checkInRecordId = row.check_in_record_id || row.check_out_record_id || null
+    const checkOutRecordId = row.check_out_record_id || row.check_in_record_id || null
+    const availablePhotos = []
+    if (row.has_check_in_photo && checkInRecordId) {
+      availablePhotos.push({
+        recordId: checkInRecordId,
+        photoType: 'CHECK_IN',
+        timestamp: row.check_in_at || null,
+        latitude: null,
+        longitude: null,
+        accuracyMeters: null,
+        distanceMeters: null,
+      })
+    }
+    if (row.has_check_out_photo && checkOutRecordId) {
+      availablePhotos.push({
+        recordId: checkOutRecordId,
+        photoType: 'CHECK_OUT',
+        timestamp: row.check_out_at || null,
+        latitude: null,
+        longitude: null,
+        accuracyMeters: null,
+        distanceMeters: null,
+      })
+    }
+    const chosen = availablePhotos.find((p) => p.photoType === photoType) || {
+      recordId: photoType === 'CHECK_OUT' ? checkOutRecordId : checkInRecordId,
+      photoType,
+      timestamp: photoType === 'CHECK_OUT' ? row.check_out_at || null : row.check_in_at || null,
+      latitude: null,
+      longitude: null,
+      accuracyMeters: null,
+      distanceMeters: null,
+    }
+    setPhotoModal({
+      ...chosen,
+      employeeName: employee.full_name,
+      employeeCode: employee.employee_code,
+      officeName: row.office_name || employee.office_name || 'Not assigned',
+      attendanceDate: row.date,
+      availablePhotos,
+    })
+  }
+
+  function openDailyPhotoModal(row, photoType) {
+    const availablePhotos = []
+    if (row.has_check_in_photo) {
+      availablePhotos.push({
+        recordId: row.id,
+        photoType: 'CHECK_IN',
+        timestamp: row.recorded_at || null,
+        latitude: row.latitude ?? null,
+        longitude: row.longitude ?? null,
+        accuracyMeters: row.location_accuracy_meters ?? null,
+        distanceMeters: row.distance_meters ?? null,
+      })
+    }
+    if (row.has_check_out_photo) {
+      availablePhotos.push({
+        recordId: row.id,
+        photoType: 'CHECK_OUT',
+        timestamp: row.recorded_at || null,
+        latitude: row.latitude ?? null,
+        longitude: row.longitude ?? null,
+        accuracyMeters: row.location_accuracy_meters ?? null,
+        distanceMeters: row.distance_meters ?? null,
+      })
+    }
+    setPhotoModal({
+      recordId: row.id,
+      photoType,
+      employeeName: row.full_name,
+      employeeCode: row.employee_code,
+      officeName: row.office_name || 'Not assigned',
+      attendanceDate: row.attendance_date || dailyDate,
+      timestamp: row.recorded_at || null,
+      latitude: row.latitude ?? null,
+      longitude: row.longitude ?? null,
+      accuracyMeters: row.location_accuracy_meters ?? null,
+      distanceMeters: row.distance_meters ?? null,
+      availablePhotos,
+    })
+  }
 
   return (
     <section className="att-page">
@@ -495,12 +595,13 @@ export default function AttendancePage() {
                           <th>Duration</th>
                           <th>Status</th>
                           <th>Office</th>
+                          <th>Photos</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
                         {individualReport.daily_records.length === 0 ? (
-                          <tr><td colSpan="10" className="att-empty">No rows match the selected filters.</td></tr>
+                          <tr><td colSpan="11" className="att-empty">No rows match the selected filters.</td></tr>
                         ) : individualReport.daily_records.map((row) => (
                           <tr key={row.date}>
                             <td><strong>{row.date}</strong></td>
@@ -520,6 +621,46 @@ export default function AttendancePage() {
                               {row.is_legacy && !row.manually_corrected && <small>Legacy fallback</small>}
                             </td>
                             <td>{row.office_name || '—'}</td>
+                            <td>
+                              <div className="att-photo-cell">
+                                <div className="att-photo-slot">
+                                  <span className="att-photo-slot-label">In</span>
+                                  {row.has_check_in_photo && (row.check_in_record_id || row.check_out_record_id) ? (
+                                    <button
+                                      type="button"
+                                      className="att-photo-btn"
+                                      onClick={() => openReportPhotoModal(row, individualReport.employee, 'CHECK_IN')}
+                                    >
+                                      <Camera size={12} /> View Photo
+                                    </button>
+                                  ) : (
+                                    <span className="att-photo-none">{row.check_in_at ? 'No photo' : '—'}</span>
+                                  )}
+                                </div>
+                                <div className="att-photo-slot">
+                                  <span className="att-photo-slot-label">Out</span>
+                                  {row.has_check_out_photo && (row.check_out_record_id || row.check_in_record_id) ? (
+                                    <button
+                                      type="button"
+                                      className="att-photo-btn"
+                                      onClick={() => openReportPhotoModal(row, individualReport.employee, 'CHECK_OUT')}
+                                    >
+                                      <Camera size={12} /> View Photo
+                                    </button>
+                                  ) : (
+                                    <span className="att-photo-none">
+                                      {row.check_out_source === 'AUTO_CHECKOUT'
+                                        ? 'Auto'
+                                        : row.check_out_source === 'ADMIN_CHECKOUT'
+                                          ? 'Admin'
+                                          : row.check_out_at
+                                            ? 'No photo'
+                                            : '—'}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
                             <td>
                               <AttendanceRowActions
                                 canForceCheckout={Boolean(row.check_in_at && !row.check_out_at)}
@@ -642,19 +783,21 @@ export default function AttendancePage() {
             <div className="att-kpi"><span>Employees present</span><strong>{dailySummary?.employees_present ?? '—'}</strong></div>
             <div className="att-kpi"><span>Check ins</span><strong>{dailySummary?.check_ins ?? '—'}</strong></div>
             <div className="att-kpi"><span>Check outs</span><strong>{dailySummary?.check_outs ?? '—'}</strong></div>
-            <div className="att-kpi"><span>Face enrolled</span><strong>{dailySummary ? `${dailySummary.enrolled_employees} / ${dailySummary.active_employees}` : '—'}</strong></div>
+            <div className="att-kpi"><span>Active employees</span><strong>{dailySummary?.active_employees ?? '—'}</strong></div>
+            <div className="att-kpi"><span>Check-in photos</span><strong>{dailyLoading ? '—' : dailyCheckInPhotoCount}</strong></div>
+            <div className="att-kpi"><span>Check-out photos</span><strong>{dailyLoading ? '—' : dailyCheckOutPhotoCount}</strong></div>
           </div>
           <div className="att-card">
             <div className="att-table-wrap">
               <table className="att-table">
                 <thead>
-                  <tr><th>Employee</th><th>Type</th><th>Time (IST)</th><th>Scheduled shift</th><th>Office</th><th>Verification</th><th>Location</th><th>Actions</th></tr>
+                  <tr><th>Employee</th><th>Type</th><th>Time (IST)</th><th>Scheduled shift</th><th>Office</th><th>Verification</th><th>Location</th><th>Photos</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                   {dailyLoading ? (
-                    <tr><td colSpan="8" className="att-empty">Loading attendance…</td></tr>
+                    <tr><td colSpan="9" className="att-empty">Loading attendance…</td></tr>
                   ) : !dailyRecords.length ? (
-                    <tr><td colSpan="8" className="att-empty">No attendance records for this date.</td></tr>
+                    <tr><td colSpan="9" className="att-empty">No attendance records for this date.</td></tr>
                   ) : dailyRecords.map((row) => (
                     <tr key={row.id}>
                       <td><strong>{row.full_name}</strong><small>{row.employee_code}</small></td>
@@ -662,8 +805,50 @@ export default function AttendancePage() {
                       <td>{formatDateTime(row.recorded_at)}</td>
                       <td>{row.schedule_name ? <>{row.schedule_name}<small>{row.scheduled_shift_start?.slice(11, 16) || '—'} – {row.scheduled_shift_end?.slice(11, 16) || '—'}</small></> : 'Unscheduled / legacy'}{row.attendance_source === 'AUTO_CHECKOUT' && <small>Automatic checkout</small>}{row.attendance_source === 'ADMIN_CHECKOUT' && <small className="att-corrected-note">Admin force checkout</small>}</td>
                       <td>{row.office_name || 'Not assigned'}</td>
-                      <td>{row.attendance_source === 'AUTO_CHECKOUT' ? 'Automatic' : row.attendance_source === 'ADMIN_CHECKOUT' ? 'Admin checkout' : `${(Number(row.recognition_similarity) * 100).toFixed(1)}% face match`}</td>
+                      <td>{formatVerificationLabel(row)}</td>
                       <td>{row.distance_meters == null ? 'Unavailable' : `${row.distance_meters} m · ±${row.location_accuracy_meters} m`}</td>
+                      <td>
+                        <div className="att-photo-cell">
+                          {(row.attendance_type === 'CHECK_IN' || row.has_check_in_photo) && (
+                            <div className="att-photo-slot">
+                              <span className="att-photo-slot-label">In</span>
+                              {row.has_check_in_photo ? (
+                                <button
+                                  type="button"
+                                  className="att-photo-btn"
+                                  onClick={() => openDailyPhotoModal(row, 'CHECK_IN')}
+                                >
+                                  <Camera size={12} /> View Photo
+                                </button>
+                              ) : (
+                                <span className="att-photo-none">No photo</span>
+                              )}
+                            </div>
+                          )}
+                          {(row.attendance_type === 'CHECK_OUT' || row.has_check_out_photo) && (
+                            <div className="att-photo-slot">
+                              <span className="att-photo-slot-label">Out</span>
+                              {row.has_check_out_photo ? (
+                                <button
+                                  type="button"
+                                  className="att-photo-btn"
+                                  onClick={() => openDailyPhotoModal(row, 'CHECK_OUT')}
+                                >
+                                  <Camera size={12} /> View Photo
+                                </button>
+                              ) : (
+                                <span className="att-photo-none">
+                                  {row.attendance_source === 'AUTO_CHECKOUT'
+                                    ? 'Auto'
+                                    : row.attendance_source === 'ADMIN_CHECKOUT'
+                                      ? 'Admin'
+                                      : 'No photo'}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </td>
                       <td>
                         <AttendanceRowActions
                           canForceCheckout={row.attendance_type === 'CHECK_IN' && !Number(row.has_checkout)}
@@ -731,9 +916,18 @@ export default function AttendancePage() {
       )}
 
       <p className="att-note">
-        Face recognition does not provide liveness or spoof protection. Automatic checkouts are marked separately and never overwrite check-in timing classification.
+        Check-in and check-out require GPS geofence verification and a fresh front-camera photo. Photos are served privately to authorized administrators only.
+        Automatic checkouts run without a photo and never overwrite check-in timing classification.
         Historical records without stored classification show derived display status without modifying database rows.
       </p>
+
+      {photoModal && (
+        <AttendancePhotoModal
+          target={photoModal}
+          onClose={() => setPhotoModal(null)}
+          onSelectPhoto={(next) => setPhotoModal((prev) => (prev ? { ...prev, ...next } : prev))}
+        />
+      )}
 
       {correctionModal && (
         <AttendanceCorrectionModal
